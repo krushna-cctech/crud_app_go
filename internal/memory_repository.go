@@ -64,14 +64,6 @@ func (r *InMemoryRepo) ReadAllTodo(filter TodoFilter) ([]Todo, error) {
 	sort.Slice(todos, func(i, j int) bool {
 		return todos[i].ID < todos[j].ID
 	})
-	if filter.Offset > 0 && filter.Offset < len(todos) {
-		todos = todos[filter.Offset:]
-	} else if filter.Offset >= len(todos) {
-		todos = []Todo{}
-	}
-	if filter.Limit > 0 && filter.Limit < len(todos) {
-		todos = todos[:filter.Limit]
-	}
 	return todos, nil
 }
 

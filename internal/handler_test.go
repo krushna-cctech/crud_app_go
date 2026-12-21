@@ -139,7 +139,7 @@ func TestTodoHandlerRejectsInvalidCreateAndID(t *testing.T) {
 	}
 }
 
-func TestTodoHandlerFiltersAndPaginatesReadAll(t *testing.T) {
+func TestTodoHandlerFiltersReadAll(t *testing.T) {
 	mux := newTodoMux(newTestHandler())
 
 	for _, body := range []string{
@@ -155,7 +155,7 @@ func TestTodoHandlerFiltersAndPaginatesReadAll(t *testing.T) {
 		}
 	}
 
-	request := httptest.NewRequest(http.MethodGet, "/todos?status=todo&title=buy&limit=1&offset=1", nil)
+	request := httptest.NewRequest(http.MethodGet, "/todos?status=todo&title=buy", nil)
 	response := httptest.NewRecorder()
 	mux.ServeHTTP(response, request)
 
@@ -166,11 +166,11 @@ func TestTodoHandlerFiltersAndPaginatesReadAll(t *testing.T) {
 	if err := json.NewDecoder(response.Body).Decode(&todos); err != nil {
 		t.Fatalf("decode filtered response: %v", err)
 	}
-	if len(todos) != 1 {
-		t.Fatalf("filtered GET /todos length = %d, want 1", len(todos))
+	if len(todos) != 2 {
+		t.Fatalf("filtered GET /todos length = %d, want 2", len(todos))
 	}
-	if todos[0].Title != "Buy bread" {
-		t.Errorf("filtered GET /todos Title = %q, want %q", todos[0].Title, "Buy bread")
+	if todos[0].Title != "Buy milk" || todos[1].Title != "Buy bread" {
+		t.Errorf("filtered GET /todos titles = %q, %q", todos[0].Title, todos[1].Title)
 	}
 
 	invalidStatusRequest := httptest.NewRequest(http.MethodGet, "/todos?status=unknown", nil)

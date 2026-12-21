@@ -61,7 +61,7 @@ export function setup() {
         }
     }
 
-    const readResponse = http.get(`${baseURL}?limit=1`);
+    const readResponse = http.get(baseURL);
     check(readResponse, {
         'setup can read todos': (response) => response.status === 200,
     });
@@ -78,7 +78,7 @@ export default function (data) {
         : 1;
     const iteration = __ITER;
 
-    const readAll = http.get(`${baseURL}?status=todo&limit=50&offset=${(__VU * 10) % 100}`);
+    const readAll = http.get(`${baseURL}?status=todo`);
     recordResponse(readAll, readAllDuration);
     check(readAll, {
         'GET /todos returns 200': (response) => response.status === 200,

@@ -181,3 +181,45 @@ func TestTodoHandlerFiltersReadAll(t *testing.T) {
 			invalidStatusResponse.Code, http.StatusBadRequest)
 	}
 }
+
+func TestTodoHandlerPaginatesReadAll(t *testing.T) {
+	mux := newTodoMux(newTestHandler())
+
+	for i := 1; i <= 3; i++ {
+		request := httptest.NewRequest(
+			http.MethodPost,
+			"/todos",
+			strings.NewReader(`{"title":"Todo","description":"Pagination"}`),
+		)
+		response := httptest.NewRecorder()
+		mux.ServeHTTP(response, request)
+		if response.Code != http.StatusCreated {
+			t.Fatalf("POST /todos status = %d, want %d", response.Code, http.StatusCreated)
+		}
+	}
+
+	request := httptest.NewRequest(http.MethodGet, "/todos?limit=1&offset=1", nil)
+	response := httptest.NewRecorder()
+	mux.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("paginated GET /todos status = %d, want %d", response.Code, http.StatusOK)
+	}
+	var todos []Todo
+	if err := json.NewDecoder(response.Body).Decode(&todos); err != nil {
+		t.Fatalf("decode paginated response: %v", err)
+	}
+	if len(todos) != 1 {
+		t.Fatalf("paginated GET /todos length = %d, want 1", len(todos))
+	}
+	if todos[0].ID != 2 {
+		t.Errorf("paginated GET /todos ID = %d, want 2", todos[0].ID)
+	}
+
+	invalidRequest := httptest.NewRequest(http.MethodGet, "/todos?limit=101&offset=-1", nil)
+	invalidResponse := httptest.NewRecorder()
+	mux.ServeHTTP(invalidResponse, invalidRequest)
+	if invalidResponse.Code != http.StatusBadRequest {
+		t.Errorf("invalid pagination status = %d, want %d", invalidResponse.Code, http.StatusBadRequest)
+	}
+}

@@ -15,7 +15,7 @@ type Handler struct {
 
 const (
 	defaultTodoLimit = 20
-	maxTodoLimit = 100
+	maxTodoLimit     = 100
 )
 
 func NewHandler(service *Service) *Handler {
@@ -75,7 +75,9 @@ func (h *Handler) ReadAll(w http.ResponseWriter, r *http.Request) {
 func parseTodoFilter(r *http.Request) (TodoFilter, error) {
 	query := r.URL.Query()
 	filter := TodoFilter{
-		Title: query.Get("title"),
+		Title:  query.Get("title"),
+		Limit:  defaultTodoLimit,
+		Offset: 0,
 	}
 
 	if status := query.Get("status"); status != "" {
@@ -85,6 +87,22 @@ func parseTodoFilter(r *http.Request) (TodoFilter, error) {
 			filter.Status != StatusDone {
 			return TodoFilter{}, fmt.Errorf("invalid todo status")
 		}
+	}
+
+	if limitValue := query.Get("limit"); limitValue != "" {
+		limit, err := strconv.Atoi(limitValue)
+		if err != nil || limit < 1 || limit > maxTodoLimit {
+			return TodoFilter{}, fmt.Errorf("limit must be between 1 and %d", maxTodoLimit)
+		}
+		filter.Limit = limit
+	}
+
+	if offsetValue := query.Get("offset"); offsetValue != "" {
+		offset, err := strconv.Atoi(offsetValue)
+		if err != nil || offset < 0 {
+			return TodoFilter{}, fmt.Errorf("offset must be a non-negative integer")
+		}
+		filter.Offset = offset
 	}
 
 	return filter, nil

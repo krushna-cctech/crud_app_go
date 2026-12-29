@@ -69,6 +69,40 @@ func TestInMemoryRepositoryCRUD(t *testing.T) {
 	}
 }
 
+func TestTodoRepositoryOffsetPagination(t *testing.T) {
+	repositories := map[string]Repository{
+		"memory": NewMemoryRepo(),
+	}
+
+	sqliteRepo, err := NewSQLiteRepo(filepath.Join(t.TempDir(), "todos.db"))
+	if err != nil {
+		t.Fatalf("NewSQLiteRepo() error = %v", err)
+	}
+	defer sqliteRepo.Close()
+	repositories["sqlite"] = sqliteRepo
+
+	for name, repo := range repositories {
+		t.Run(name, func(t *testing.T) {
+			for i := 1; i <= 5; i++ {
+				if _, err := repo.CreateTodo(Todo{Title: "Todo"}); err != nil {
+					t.Fatalf("CreateTodo() error = %v", err)
+				}
+			}
+
+			page, err := repo.ReadAllTodo(TodoFilter{Limit: 2, Offset: 1})
+			if err != nil {
+				t.Fatalf("ReadAllTodo() error = %v", err)
+			}
+			if len(page) != 2 {
+				t.Fatalf("ReadAllTodo() length = %d, want 2", len(page))
+			}
+			if page[0].ID != 2 || page[1].ID != 3 {
+				t.Errorf("ReadAllTodo() IDs = %d, %d; want 2, 3", page[0].ID, page[1].ID)
+			}
+		})
+	}
+}
+
 func TestInMemoryRepositoryValidationAndNotFound(t *testing.T) {
 	repo := NewMemoryRepo()
 

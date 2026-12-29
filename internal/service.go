@@ -7,7 +7,7 @@ type Service struct {
 type ServiceInterfaces interface {
 	Create(todo Todo) (Todo, error)
 	Read(id int) (Todo, error)
-	ReadAll(filter TodoFilter) ([]Todo, error)
+	ReadAll(filter TodoFilter) (TodoPage, error)
 	Update(todo Todo) (Todo, error)
 	Delete(id int) error
 }
@@ -26,7 +26,7 @@ func (s *Service) Read(id int) (Todo, error) {
 	return s.repo.ReadTodo(id)
 }
 
-func (s *Service) ReadAll(filter TodoFilter) ([]Todo, error) {
+func (s *Service) ReadAll(filter TodoFilter) (TodoPage, error) {
 	return s.repo.ReadAllTodo(filter)
 }
 

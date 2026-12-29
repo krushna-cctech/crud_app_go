@@ -29,4 +29,11 @@ type Todo struct {
 type TodoFilter struct {
 	Status Status
 	Title  string
+	Cursor int
+	Limit  int
+}
+
+type TodoPage struct {
+	Data       []Todo `json:"data"`
+	NextCursor *int   `json:"next_cursor"`
 }

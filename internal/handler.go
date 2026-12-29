@@ -71,6 +71,7 @@ func parseTodoFilter(r *http.Request) (TodoFilter, error) {
 	query := r.URL.Query()
 	filter := TodoFilter{
 		Title: query.Get("title"),
+		Limit: 20,
 	}
 
 	if status := query.Get("status"); status != "" {
@@ -80,6 +81,22 @@ func parseTodoFilter(r *http.Request) (TodoFilter, error) {
 			filter.Status != StatusDone {
 			return TodoFilter{}, fmt.Errorf("invalid todo status")
 		}
+	}
+
+	if cursorValue := query.Get("cursor"); cursorValue != "" {
+		cursor, err := strconv.Atoi(cursorValue)
+		if err != nil || cursor < 0 {
+			return TodoFilter{}, fmt.Errorf("cursor must be a non-negative integer")
+		}
+		filter.Cursor = cursor
+	}
+
+	if limitValue := query.Get("limit"); limitValue != "" {
+		limit, err := strconv.Atoi(limitValue)
+		if err != nil || limit < 1 || limit > 100 {
+			return TodoFilter{}, fmt.Errorf("limit must be between 1 and 100")
+		}
+		filter.Limit = limit
 	}
 
 	return filter, nil

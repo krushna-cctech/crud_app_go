@@ -81,7 +81,7 @@ func (r *SQLiteRepo) ReadTodo(id int) (Todo, error) {
 	return scanTodo(row)
 }
 
-func (r *SQLiteRepo) ReadAllTodo(filter TodoFilter) ([]Todo, error) {
+func (r *SQLiteRepo) ReadAllTodo(filter TodoFilter) (TodoPage, error) {
 	query := `SELECT id, title, description, status, created_at FROM todos WHERE 1 = 1`
 	args := make([]any, 0)
 
@@ -93,11 +93,22 @@ func (r *SQLiteRepo) ReadAllTodo(filter TodoFilter) ([]Todo, error) {
 		query += ` AND lower(title) LIKE ?`
 		args = append(args, "%"+strings.ToLower(filter.Title)+"%")
 	}
+	if filter.Cursor > 0 {
+		query += ` AND id > ?`
+		args = append(args, filter.Cursor)
+	}
 	query += ` ORDER BY id`
+
+	pageSize := filter.Limit
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	query += ` LIMIT ?`
+	args = append(args, pageSize+1)
 
 	rows, err := r.db.Query(query, args...)
 	if err != nil {
-		return nil, err
+		return TodoPage{}, err
 	}
 	defer rows.Close()
 
@@ -105,14 +116,21 @@ func (r *SQLiteRepo) ReadAllTodo(filter TodoFilter) ([]Todo, error) {
 	for rows.Next() {
 		todo, err := scanTodoRows(rows)
 		if err != nil {
-			return nil, err
+			return TodoPage{}, err
 		}
 		todos = append(todos, todo)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return TodoPage{}, err
 	}
-	return todos, nil
+
+	var nextCursor *int
+	if len(todos) > pageSize {
+		todos = todos[:pageSize]
+		cursor := todos[len(todos)-1].ID
+		nextCursor = &cursor
+	}
+	return TodoPage{Data: todos, NextCursor: nextCursor}, nil
 }
 
 func (r *SQLiteRepo) UpdateTodo(id int, todo Todo) (Todo, error) {

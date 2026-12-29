@@ -93,7 +93,15 @@ func (r *SQLiteRepo) ReadAllTodo(filter TodoFilter) ([]Todo, error) {
 		query += ` AND lower(title) LIKE ?`
 		args = append(args, "%"+strings.ToLower(filter.Title)+"%")
 	}
-	query += ` ORDER BY id`
+	if filter.Limit <= 0 {
+		filter.Limit = 20
+	}
+	if filter.Offset < 0 {
+		filter.Offset = 0
+	}
+
+	query += ` ORDER BY id LIMIT ? OFFSET ?`
+	args = append(args, filter.Limit, filter.Offset)
 
 	rows, err := r.db.Query(query, args...)
 	if err != nil {

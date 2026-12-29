@@ -29,4 +29,6 @@ type Todo struct {
 type TodoFilter struct {
 	Status Status
 	Title  string
+	Limit  int
+	Offset int
 }

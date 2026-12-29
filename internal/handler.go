@@ -13,6 +13,11 @@ type Handler struct {
 	service Service
 }
 
+const (
+	defaultTodoLimit = 20
+	maxTodoLimit = 100
+)
+
 func NewHandler(service *Service) *Handler {
 	return &Handler{
 		service: *service,

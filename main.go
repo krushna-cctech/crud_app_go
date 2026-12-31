@@ -3,11 +3,15 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"todo_std/internal"
 )
 
 func main() {
-	databasePath := "todos.db"
+	databasePath := os.Getenv("TODO_DB_PATH")
+	if databasePath == "" {
+		databasePath = "todos.db"
+	}
 
 	// repo = internal.NewMemoryRepo(internal.InMemoryRepo)
 	repo, err := internal.NewSQLiteRepo(databasePath)
